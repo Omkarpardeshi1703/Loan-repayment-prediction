@@ -1,36 +1,58 @@
 # Loan Repayment Prediction
 
-A beginner-friendly supervised machine-learning classification project that explores whether a loan was paid back using borrower and loan characteristics.
+A beginner-level supervised machine learning classification project that explores whether a loan is paid back using borrower, income, credit-history, and loan-related attributes.
 
-## Project objective
+> **Project scope:** This repository packages the original notebook and its dataset for review and reproducibility. The original notebook and dataset have been included without modifying their contents.
 
-Predict the target column `loan_paid_back`:
+## Project overview
 
-- `1` — loan paid back
-- `0` — loan not paid back
+- **Task:** Binary classification
+- **Dataset:** `loan_dataset_20000.csv`
+- **Records:** 20,000
+- **Columns:** 22 (including the target)
+- **Target:** `loan_paid_back` (`1` = loan paid back, `0` = loan not paid back)
+- **Notebook:** `loan_repayment_predictor.ipynb`
 
-The repository includes a 20,000-row CSV dataset supplied with the project and a cleaned notebook that performs exploratory data analysis, preprocessing, model comparison, and evaluation.
+The dataset contains borrower information such as age, education level, employment status, annual and monthly income, debt-to-income ratio, credit score, loan amount, interest rate, loan term, credit accounts, balances, and delinquency history.
 
-## Dataset
+## Workflow in the notebook
 
-- File: `data/loan_dataset_20000.csv`
-- Rows and columns: 20,000 rows and 22 columns
-- Target: `loan_paid_back`
-- Missing values: the supplied file was checked during packaging and contains no missing values.
+1. Load the dataset and inspect its structure and descriptive statistics.
+2. Explore numerical and categorical variables.
+3. Visualize repayment patterns and relationships in the data.
+4. Run statistical tests (t-tests for numerical variables and chi-squared tests for categorical variables).
+5. Select a set of features based on the exploratory analysis.
+6. Encode selected categorical features and split the data into training and test sets.
+7. Scale features for the relevant model training steps.
+8. Train and compare four classification models.
+9. Evaluate model performance using accuracy, F1-score, a classification report, ROC curves, and feature importance.
+10. Examine repayment rates by employment status.
 
-**Dataset note:** The dataset was supplied for this project. Its original source, collection method, and permission for redistribution were not established here. Verify the dataset licence/provenance before making the repository public. If redistribution is not permitted, remove the CSV from the repository and update the notebook's data-loading instructions.
+## Models and recorded test results
 
-## Workflow
+The notebook reports the following results on its 20% test split (4,000 rows):
 
-1. Load and inspect the dataset.
-2. Explore the target and selected feature relationships.
-3. Separate predictors from the target.
-4. Split the data into training and test sets using stratification.
-5. Preprocess numerical and categorical columns inside scikit-learn pipelines.
-6. Train and compare Logistic Regression, Decision Tree, Random Forest, and Extra Trees.
-7. Evaluate using accuracy, precision, recall, F1-score, ROC-AUC, classification report, and confusion matrix.
+| Model | Accuracy | F1-score |
+|---|---:|---:|
+| Logistic Regression | 0.8818 | 0.9285 |
+| Decision Tree | 0.8965 | 0.9386 |
+| Random Forest | 0.89575 | 0.93783 |
+| XGBoost | 0.8988 | 0.9398 |
 
-The notebook uses a pipeline so preprocessing is fitted on the training data rather than the test data. Categorical variables are one-hot encoded instead of being assigned arbitrary integer order.
+**XGBoost classification report recorded in the notebook:**
+
+| Class | Precision | Recall | F1-score | Support |
+|---|---:|---:|---:|---:|
+| 0 | 0.95 | 0.53 | 0.68 | 818 |
+| 1 | 0.89 | 0.99 | 0.94 | 3,182 |
+
+- Accuracy: 0.90
+- Macro average F1-score: 0.81
+- Weighted average F1-score: 0.89
+
+The dataset target is imbalanced: 15,998 records (79.99%) have `loan_paid_back = 1`, and 4,002 records (20.01%) have `loan_paid_back = 0`. The class-wise metrics therefore provide important context beyond overall accuracy. In particular, the recorded XGBoost recall for class `0` is 0.53.
+
+These are the results already present in the supplied notebook; they have not been independently re-run or altered for this repository.
 
 ## Repository structure
 
@@ -38,42 +60,44 @@ The notebook uses a pipeline so preprocessing is fitted on the training data rat
 loan-repayment-prediction/
 ├── data/
 │   └── loan_dataset_20000.csv
-├── notebooks/
-│   └── loan_repayment_predictor.ipynb
-├── .gitignore
-├── LICENSE
+├── loan_repayment_predictor.ipynb
 ├── README.md
-└── requirements.txt
+├── requirements.txt
+└── .gitignore
 ```
 
-## Run locally
+## Run the project
 
-Recommended: Python 3.10 or newer.
+1. Clone or download this repository.
+2. From the repository root, install the dependencies:
 
-```bash
-git clone https://github.com/YOUR-USERNAME/loan-repayment-prediction.git
-cd loan-repayment-prediction
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-python -m venv .venv
-# macOS/Linux:
-source .venv/bin/activate
-# Windows PowerShell:
-# .venv\Scripts\Activate.ps1
+3. Open the notebook:
 
-pip install -r requirements.txt
-jupyter notebook
-```
+   ```bash
+   jupyter notebook loan_repayment_predictor.ipynb
+   ```
 
-Open `notebooks/loan_repayment_predictor.ipynb` and run the cells from top to bottom.
+4. Run the notebook cells in order.
 
-## Results
+The notebook reads `loan_dataset_20000.csv` from its current working directory. If you open it from the repository root as shown above, either place a copy of the CSV in the root or update the data path in the notebook. **The notebook has intentionally not been edited in this package**, so the included CSV is in `data/` and its existing relative path may need the dataset to be copied to the root before running.
 
-Run the notebook to generate the model comparison table and evaluation plots. Add your actual measured scores here after execution; do not copy example or estimated metrics.
+## Dependencies
 
-## Limitations and responsible use
+See [`requirements.txt`](requirements.txt) for the Python packages used by the notebook.
 
-This is an educational portfolio project, not a production credit-risk model. Dataset provenance and representativeness have not been independently verified. Real lending models require much more extensive validation, calibration, explainability, privacy controls, and fairness assessment. Predictions should not be used as the sole basis for lending decisions.
+## Notes and limitations
 
-## Author
+- This is an educational machine learning project, not a production lending or credit-risk system.
+- The dataset has an imbalanced target distribution; accuracy alone does not describe performance on both classes.
+- The recorded XGBoost recall for class `0` is 0.53, so the model misses a portion of the class-0 examples in the reported test results.
+- The notebook uses a single train/test split with `random_state=42`; the README does not claim cross-validation or external validation.
+- The notebook's Random Forest section fits and predicts using the unscaled feature matrices, while Logistic Regression, Decision Tree, and XGBoost use the scaled matrices. This reflects the original notebook as supplied.
+- Before any real-world use, the data source, label meaning, fairness, leakage, calibration, threshold selection, and out-of-sample performance would need careful assessment.
 
-Add your name and relevant profile links here.
+## Disclaimer
+
+For learning and portfolio demonstration only. Predictions from this project should not be used as the sole basis for lending, credit approval, or other financial decisions.
